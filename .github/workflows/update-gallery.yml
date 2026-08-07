@@ -1,0 +1,61 @@
+name: Update gallery manifest
+
+on:
+  push:
+    paths:
+      - "photos/**"
+      - ".github/workflows/update-gallery.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update-manifest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate photos.json
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          photo_dir = Path("photos")
+
+          allowed_extensions = {
+              ".webp",
+              ".jpg",
+              ".jpeg",
+              ".png"
+          }
+
+          photos = [
+              str(path).replace("\\", "/")
+              for path in photo_dir.iterdir()
+              if path.is_file()
+              and path.suffix.lower() in allowed_extensions
+          ]
+
+          photos.sort(reverse=True)
+
+          with open("photos.json", "w", encoding="utf-8") as f:
+              json.dump(photos, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+
+      - name: Commit updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add photos.json
+
+          if git diff --cached --quiet; then
+            echo "No manifest changes"
+          else
+            git commit -m "Automatically update gallery manifest"
+            git push
+          fi
