@@ -1,0 +1,11 @@
+media:
+  - name: gallery
+    label: Gallery photos
+    icon: Image01
+    input: photos
+    output: https://raw.githubusercontent.com/CaligariBand/Caligari-Gallery/main/photos
+    extensions: [webp, jpg, jpeg, png]
+    rename: safe
+    maxsize: 10MB
+
+content: []
